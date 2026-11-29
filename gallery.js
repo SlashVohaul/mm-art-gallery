@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (rawData.header) {
                 document.getElementById("galleryTitle").textContent = rawData.header;
-                document.title = `${rawData.header} — Might & Magic art inspirations`;
+                document.title = `${rawData.header} — Placeholder & Placeholder art inspirations`;
             }
 
             const itemList = Array.isArray(rawData) ? rawData : (rawData.items || []);
