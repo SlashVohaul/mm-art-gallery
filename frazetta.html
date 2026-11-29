@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frank Frazetta — Might &amp; Magic art inspirations</title>
+
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Maven+Pro:wght@400;700&family=PT+Sans:wght@400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+
+  <!-- Shared Top Navigation -->
+  <header class="site-header">
+    <nav id="site-nav" aria-label="Main Navigation"></nav>
+  </header>
+
+  <!-- Gallery Header -->
+  <section class="gallery-banner">
+    <h1 id="galleryTitle">Frank Frazetta</h1>
+  </section>
+
+  <!-- Gallery Grid & Filters -->
+  <main id="galleryWrapper">
+    <div class="controls" id="filters"></div>
+    <div class="grid" id="gallery">
+      <div class="status-msg">Loading gallery...</div>
+    </div>
+  </main>
+
+  <!-- Lightbox & Comparison Modal -->
+  <div id="modal">
+    <div class="modal-content">
+      <button class="nav-btn" id="prevBtn" aria-label="Previous image">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="10 3 5 8 10 13"></polyline>
+        </svg>
+      </button>
+      <button class="nav-btn" id="nextBtn" aria-label="Next image">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 3 11 8 6 13"></polyline>
+        </svg>
+      </button>
+
+      <button class="close-btn" id="closeBtn" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="1" y1="1" x2="13" y2="13"></line>
+          <line x1="13" y1="1" x2="1" y2="13"></line>
+        </svg>
+      </button>
+
+      <div class="modal-media" id="mediaContainer">
+        <div class="compare-wrapper">
+          <img id="baseImg" src="" alt="Expanded view">
+          <div id="compareOverlay">
+            <img id="compareImg" src="" alt="Comparison view">
+          </div>
+          <div id="sliderHandle"></div>
+        </div>
+      </div>
+
+      <div class="modal-details">
+        <h2 id="modalTitle"></h2>
+        <p id="modalDesc"></p>
+        <div class="tags" id="modalTags" style="margin-top: 0; margin-bottom: 20px;"></div>
+        <div class="compare-controls" id="compareControls">
+          <span class="compare-controls-title">Compare with Might &amp; Magic art:</span>
+          <div class="radio-group" id="compareOptions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="nav.js"></script>
+  <script src="gallery.js"></script>
+</body>
+</html>
