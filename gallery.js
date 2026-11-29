@@ -172,6 +172,18 @@ document.addEventListener("DOMContentLoaded", () => {
             currentIndex !== -1 && currentIndex < currentItems.length - 1 ? "flex" : "none";
     }
 
+    function syncModalViewport() {
+        if (modal.style.display !== "flex") return;
+        // Uses the exact unobstructed visual height reported by the mobile browser
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        modal.style.height = `${vh}px`;
+    }
+
+    window.addEventListener("resize", syncModalViewport);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncModalViewport);
+    }
+
     function openModal(id) {
         const item = items.find(i => i.id === id);
         if (!item) return;
@@ -180,9 +192,18 @@ document.addEventListener("DOMContentLoaded", () => {
         modalContent.style.transition = "none";
         modalContent.style.transform = "translateX(0)";
         modalContent.style.opacity = "1";
+        modalContent.scrollTop = 0;
 
         modal.style.display = "flex";
+        syncModalViewport();
         document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+        modal.style.height = "";
+        document.body.style.overflow = "";
+        isAnimating = false;
     }
 
     function resetModalPosition() {
@@ -228,12 +249,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             setTimeout(() => { isAnimating = false; }, 240);
         }, 180);
-    }
-
-    function closeModal() {
-        modal.style.display = "none";
-        document.body.style.overflow = "";
-        isAnimating = false;
     }
 
     function updateComparison(compIndex) {
