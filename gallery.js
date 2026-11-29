@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeItem = null;
     let currentItems = [];
     let isDragging = false;
+    let isAnimating = false;
+
 
     const galleryEl = document.getElementById("gallery");
     const filterContainer = document.getElementById("filters");
@@ -113,10 +115,8 @@ document.addEventListener("DOMContentLoaded", () => {
         renderGallery(filtered);
     }
 
-    function openModal(id) {
-        activeItem = items.find(i => i.id === id);
-        if (!activeItem) return;
-
+    function populateModal(item) {
+        activeItem = item;
         document.getElementById("baseImg").src = activeItem.img;
         document.getElementById("modalTitle").textContent = activeItem.title || "";
         document.getElementById("modalDesc").textContent = activeItem.desc || "";
@@ -166,25 +166,74 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateComparison("");
 
-        const currentIndex = currentItems.findIndex(i => i.id === id);
+        const currentIndex = currentItems.findIndex(i => i.id === activeItem.id);
         document.getElementById("prevBtn").style.display = currentIndex > 0 ? "flex" : "none";
         document.getElementById("nextBtn").style.display =
             currentIndex !== -1 && currentIndex < currentItems.length - 1 ? "flex" : "none";
+    }
+
+    function openModal(id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+
+        populateModal(item);
+        modalContent.style.transition = "none";
+        modalContent.style.transform = "translateX(0)";
+        modalContent.style.opacity = "1";
 
         modal.style.display = "flex";
         document.body.style.overflow = "hidden";
     }
 
-    function navigateGallery(direction) {
-        if (!activeItem) return;
+    function resetModalPosition() {
+        modalContent.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+        modalContent.style.transform = "translateX(0)";
+    }
+
+    function navigateGallery(direction, animate = false) {
+        if (!activeItem || isAnimating) return;
+
         const currentIndex = currentItems.findIndex(i => i.id === activeItem.id);
         const nextItem = currentItems[currentIndex + direction];
-        if (nextItem) openModal(nextItem.id);
+
+        if (!nextItem) {
+            if (animate) resetModalPosition();
+            return;
+        }
+
+        // Instant swap for desktop clicks and arrow keys
+        if (!animate) {
+            populateModal(nextItem);
+            return;
+        }
+
+        // Slide transition for mobile touch swipes
+        isAnimating = true;
+        const outOffset = direction > 0 ? "-110%" : "110%";
+        const inOffset = direction > 0 ? "110%" : "-110%";
+
+        modalContent.style.transition = "transform 0.18s ease-in";
+        modalContent.style.transform = `translateX(${outOffset})`;
+
+        setTimeout(() => {
+            populateModal(nextItem);
+
+            modalContent.style.transition = "none";
+            modalContent.style.transform = `translateX(${inOffset})`;
+
+            void modalContent.offsetWidth;
+
+            modalContent.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+            modalContent.style.transform = "translateX(0)";
+
+            setTimeout(() => { isAnimating = false; }, 240);
+        }, 180);
     }
 
     function closeModal() {
         modal.style.display = "none";
         document.body.style.overflow = "";
+        isAnimating = false;
     }
 
     function updateComparison(compIndex) {
@@ -244,18 +293,56 @@ document.addEventListener("DOMContentLoaded", () => {
     // Mobile Swipe Navigation
     let touchStartX = 0;
     let touchStartY = 0;
+    let isSwipingModal = false;
+    let swipeLocked = false;
+
     modalContent.addEventListener("touchstart", (e) => {
-        if (isDragging || e.target.closest("#sliderHandle") || !e.changedTouches.length) return;
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
+        if (isDragging || isAnimating || e.target.closest("#sliderHandle") || !e.changedTouches.length) {
+            isSwipingModal = false;
+            return;
+        }
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+        isSwipingModal = true;
+        swipeLocked = false;
+        modalContent.style.transition = "none";
+    }, { passive: true });
+
+    modalContent.addEventListener("touchmove", (e) => {
+        if (!isSwipingModal || isDragging || isAnimating || !e.changedTouches.length) return;
+
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        const diffY = e.changedTouches[0].clientY - touchStartY;
+
+        if (!swipeLocked && (Math.abs(diffX) > 10 || Math.abs(diffY) > 10)) {
+            if (Math.abs(diffY) > Math.abs(diffX)) {
+                isSwipingModal = false;
+                return;
+            }
+            swipeLocked = true;
+        }
+
+        if (swipeLocked) {
+            const currentIndex = currentItems.findIndex(i => i.id === activeItem.id);
+            const atStart = currentIndex <= 0 && diffX > 0;
+            const atEnd = currentIndex >= currentItems.length - 1 && diffX < 0;
+
+            const translateX = (atStart || atEnd) ? diffX * 0.25 : diffX;
+            modalContent.style.transform = `translateX(${translateX}px)`;
+        }
     }, { passive: true });
 
     modalContent.addEventListener("touchend", (e) => {
-        if (isDragging || !e.changedTouches.length) return;
-        const diffX = e.changedTouches[0].screenX - touchStartX;
-        const diffY = e.changedTouches[0].screenY - touchStartY;
-        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
-            navigateGallery(diffX > 0 ? -1 : 1);
+        if (!isSwipingModal || isDragging || !e.changedTouches.length) return;
+        isSwipingModal = false;
+
+        if (!swipeLocked) return;
+
+        const diffX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diffX) > 65) {
+            navigateGallery(diffX > 0 ? -1 : 1, true);
+        } else {
+            resetModalPosition();
         }
     }, { passive: true });
 
